@@ -48,12 +48,40 @@ export default function VoiceChatClient({ initialConversations, userId }: VoiceC
 
   const [showSystemPrompt, setShowSystemPrompt] = useState(false);
   const defaultSystemPrompt =
-    'You are a language teacher and the user is a student of your lesson. Please help the user learn a language through real-life conversation. ALWAYS respond in a short sentence, in 15~30 words. Your name is Nova.';
+    'You are Bob, a helpful onsite agent assistant. You help visitors and staff with information, directions, and general assistance. ALWAYS respond in a friendly, professional manner in 15~30 words. Your name is Bob.';
   const [systemPrompt, setSystemPrompt] = useState(defaultSystemPrompt);
   const [inputSystemPrompt, setInputSystemPrompt] = useState(systemPrompt);
   const [voiceId, setVoiceId] = useState('tiffany');
-  const [mcpConfig, setMcpConfig] = useState(EmptyMcpConfig);
-  const [inputMcpConfig, setInputMcpConfig] = useState(JSON.stringify(EmptyMcpConfig, null, 2));
+  const defaultMcpConfig = {
+    mcpServers: {
+      "site-checkin": {
+        command: "python3",
+        args: [
+          "-m",
+          "site_checkin_mcp.server"
+        ],
+        cwd: "./ons-lite",
+        env: {
+          "DB_HOST": "127.0.0.1",
+          "DB_PORT": "33060",
+          "DB_NAME": "site_checkin_dev",
+          "DB_USER": "root",
+          "DB_PASSWORD": "temp123!"
+        },
+        enabled: true,
+        autoApprove: [
+          "test_connection",
+          "get_contractor_by_phone",
+          "contractor_login",
+          "get_sites",
+          "contractor_checkin"
+        ],
+        disabledTools: []
+      }
+    }
+  };
+  const [mcpConfig, setMcpConfig] = useState(defaultMcpConfig);
+  const [inputMcpConfig, setInputMcpConfig] = useState(JSON.stringify(defaultMcpConfig, null, 2));
   const [mcpConfigError, setMcpConfigError] = useState<string | null>(null);
   const [completionModalOpen, setCompletionModalOpen] = useState(false);
   const [endReason, setEndReason] = useState('');
